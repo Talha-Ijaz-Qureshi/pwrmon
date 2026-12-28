@@ -1,12 +1,12 @@
 /*
- * Dynamic Top | dtop
+ * pwrmon
  * Copyright (c) 2026 - Talha "tal" Ijaz
  * Licensed under the GNU General Public License v3.0. See LICENSE file in the project root.
- * https://github.com/Talha-Ijaz-Qureshi/dtop
+ * https://github.com/Talha-Ijaz-Qureshi/pwrmon
  */
 
-#ifndef DTOP_RAPL_H
-#define DTOP_RAPL_H
+#ifndef PWRMON_RAPL_H
+#define PWRMON_RAPL_H
 
 
 #define MSR_RAPL_POWER_UNIT   0x606U

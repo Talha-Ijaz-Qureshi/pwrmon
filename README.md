@@ -1,6 +1,6 @@
-# dtop
+# pwrmon
 
-`dtop` is a lightweight Linux terminal monitor that reports Intel RAPL power wattages, battery draw, Intel LPMD status, CPU/GPU frequency and utilisation.
+`pwrmon` is a lightweight Linux terminal monitor that reports Intel RAPL power wattages, battery draw, Intel LPMD status, CPU/GPU frequency and utilisation.
 
 I developed this monitor as an all-in-one monitor for CPU/GPU resource, wattage, utilisation and platform monitoring since no other monitoring tool does this, it quickly got annoying to keep track of the processor behaviour while configuring `intel-lpmd` for my laptop, my custom hardware profile for it is available [in this repo](https://github.com/Talha-Ijaz-Qureshi/yoga-15ill9-power-optimisations) (still fine-tuning it). 
 
@@ -20,11 +20,11 @@ Unintentionally it serves well for running alongside [`drapl`](https://github.co
 To build and install from source
 
 ```bash
-git clone https://github.com/Talha-Ijaz-Qureshi/dtop
-cd ~/dtop
+git clone https://github.com/Talha-Ijaz-Qureshi/pwrmon
+cd ~/pwrmon
 make
 sudo make install
-sudo dtop
+sudo pwrmon
 ```
 To uninstall
 ```bash
@@ -34,16 +34,16 @@ sudo make uninstall
 ## Usage
 
 ```bash
-sudo dtop # by default the tui refreshes every second
-sudo dtop -i <seconds> # configurable tui refresh
-sudo dtop --once # prints the readings once
+sudo pwrmon # by default the tui refreshes every second
+sudo pwrmon -i <seconds> # configurable tui refresh
+sudo pwrmon --once # prints the readings once
 ```
 
 ## Limitations
 
 This monitor was primarily coded around Intel Lunar Lake (Ultra 7 258V), so its focused for Intel's hybrid CPUs, although there is some crude fallback support for older Intel CPUs and the i915 driver, it is untested in this first release.
 
-`dtop` is only tested on Yoga Slim 7i 15ILL9 Ultra 7 258V so far.
+`pwrmon` is only tested on Yoga Slim 7i 15ILL9 Ultra 7 258V so far.
 
 ## To do
 
@@ -59,4 +59,4 @@ Your contributions are very welcomed, whether its opening an issue or a PR. Feel
 
 Licensed under the GNU General Public License v3.0. see [LICENSE](LICENSE) for details.
 
-Copyright (c) 2026 - Dynamic Top  | dtop by Talha "tal" Ijaz
+Copyright (c) 2026 - pwrmon by Talha "tal" Ijaz

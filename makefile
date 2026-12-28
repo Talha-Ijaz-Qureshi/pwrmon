@@ -1,13 +1,13 @@
-# Dynamic Top | dtop
+# pwrmon
 # Copyright (c) 2026 - Talha "tal" Ijaz
 # Licensed under the GNU General Public License v3.0. See LICENSE file in the project root.
-# https://github.com/Talha-Ijaz-Qureshi/dtop
+# https://github.com/Talha-Ijaz-Qureshi/pwrmon
 
 CC ?= gcc
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Wpedantic
 CPPFLAGS += -Iinclude -MMD -MP
 PREFIX ?= /usr/local
-TARGET := dtop
+TARGET := pwrmon
 SRCS := $(wildcard src/*.c)
 OBJS := $(patsubst src/%.c,build/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)

@@ -1,8 +1,8 @@
 /*
- * Dynamic Top | dtop
+ * pwrmon
  * Copyright (c) 2026 - Talha "tal" Ijaz
  * Licensed under the GNU General Public License v3.0. See LICENSE file in the project root.
- * https://github.com/Talha-Ijaz-Qureshi/dtop
+ * https://github.com/Talha-Ijaz-Qureshi/pwrmon
  */
 
 #define _POSIX_C_SOURCE 200809L

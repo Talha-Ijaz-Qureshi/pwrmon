@@ -1,8 +1,8 @@
 /*
- * Dynamic Top | dtop
+ * pwrmon
  * Copyright (c) 2026 - Talha "tal" Ijaz
  * Licensed under the GNU General Public License v3.0. See LICENSE file in the project root.
- * https://github.com/Talha-Ijaz-Qureshi/dtop
+ * https://github.com/Talha-Ijaz-Qureshi/pwrmon
  */
 
 #include "ui.h"
@@ -117,7 +117,7 @@ void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const Batter
     printLine(eol);
     printCpu(cpu, eol);
     printLine(eol);
-    printf(RST DIM BOLD CYAN "dtop\n");
+    printf(RST DIM BOLD CYAN "pwrmon\n");
     if (tui) {
         fputs("\033[J", stdout);
     }
