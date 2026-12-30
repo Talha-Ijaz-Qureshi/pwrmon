@@ -12,10 +12,11 @@
 #include "battery.h"
 #include "cpu.h"
 #include "gpu.h"
+#include "npu.h"
 #include "rapl.h"
 
 void uiEnter(void);
 void uiExit(void);
-void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, bool tui);
+void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui);
 
 #endif

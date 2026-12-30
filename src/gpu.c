@@ -45,13 +45,14 @@ void gpuRead(GpuInfo *gpu) {
         return;
     }
 
-    char current[300], actual[300], min[300], max[300];
+    char current[300], actual[300], min[300], max[300], efficient[300];
     snprintf(current, sizeof(current), "%s/tile0/gt0/freq0/cur_freq", gpu->devDir);
     if (readText(current, gpu->cur, sizeof(gpu->cur))) {
         /* for xe drivers */
         snprintf(actual, sizeof(actual), "%s/tile0/gt0/freq0/act_freq", gpu->devDir);
         snprintf(min, sizeof(min), "%s/tile0/gt0/freq0/min_freq", gpu->devDir);
         snprintf(max, sizeof(max), "%s/tile0/gt0/freq0/max_freq", gpu->devDir);
+        snprintf(efficient, sizeof(efficient), "%s/tile0/gt0/freq0/rpe_freq", gpu->devDir);
     } else {
         /* i915 drivers */
         snprintf(current, sizeof(current), "%s/gt_cur_freq_mhz", gpu->cardDir);
@@ -61,10 +62,12 @@ void gpuRead(GpuInfo *gpu) {
         snprintf(actual, sizeof(actual), "%s/gt_act_freq_mhz", gpu->cardDir);
         snprintf(min, sizeof(min), "%s/gt_min_freq_mhz", gpu->cardDir);
         snprintf(max, sizeof(max), "%s/gt_max_freq_mhz", gpu->cardDir);
+        snprintf(efficient, sizeof(efficient), "%s/gt_vlv_rpe_freq_mhz", gpu->cardDir);
     }
 
     readTextOr(actual, gpu->act, sizeof(gpu->act), "?");
     readTextOr(min, gpu->min, sizeof(gpu->min), "?");
     readTextOr(max, gpu->max, sizeof(gpu->max), "?");
+    readTextOr(efficient, gpu->efficient, sizeof(gpu->efficient), "?");
     gpu->hasFreq = true;
 }

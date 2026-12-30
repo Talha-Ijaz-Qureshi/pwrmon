@@ -19,6 +19,7 @@ typedef struct {
     bool hasFreq;
     char cur[16];
     char act[16];
+    char efficient[16];
     char min[16];
     char max[16];
 } GpuInfo;

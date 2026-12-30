@@ -28,7 +28,7 @@ static const char *utilColor(double u) {
 }
 
 static void printLine(const char *eol) {
-    fputs(DIM "──────────────────────────────────────────────────────────────────────" RST, stdout);
+    fputs(DIM "────────────────────────────────────────────────────────────────────────────" RST, stdout);
     fputs(eol, stdout);
 }
 
@@ -61,15 +61,41 @@ static void printPower(const RaplState *rapl, const BatteryInfo *bat, const char
 
 
 static void printGpu(const GpuInfo *gpu, const char *eol) {
-    printf(BOLD "iGPU" RST "  " DIM "driver:" RST " " MAGENTA "%s" RST "  " DIM "card:" RST " %s%s",
+    printf(BOLD "iGPU" RST " " DIM "driver:" RST " " MAGENTA "%s" RST "  " DIM "card:" RST " %s%s",
            gpu->found ? gpu->driver : "none",
            gpu->found ? gpu->cardName : "n/a", eol);
     if (gpu->hasFreq)
-        printf("  Freq     : Requested " BOLD "%s" RST " MHz | Actual " BOLD "%s" RST " MHz  "
-               DIM "[%s-%s MHz]" RST "%s",
-               gpu->cur, gpu->act, gpu->min, gpu->max, eol);
+        printf("  " DIM "Freq:" RST " %s MHz  " DIM "Range:" RST " %s-%s MHz  "
+               DIM "Efficient:" RST " %s MHz%s",
+               gpu->act, gpu->min, gpu->max, gpu->efficient, eol);
     else
-        printf("  Freq     : " DIM "unavailable" RST "%s", eol);
+        printf("  " DIM "Freq: unavailable" RST "%s", eol);
+}
+
+static void printNpu(const NpuState *npu, const char *eol) {
+    if (!npu->found) {
+        printf(BOLD "NPU" RST "  " DIM "not found" RST "%s", eol);
+        return;
+    }
+
+    printf(BOLD "NPU" RST "  " DIM "driver:" RST " " MAGENTA "%s" RST "%s",
+           npu->driver, eol);
+
+    fputs("  Util     : ", stdout);
+    if (npu->hasUtil) {
+        printf("%s%5.1f%%%s", utilColor(npu->util), npu->util, RST);
+    } else {
+        fputs(DIM "n/a" RST, stdout);
+    }
+
+    if (npu->hasFreq) {
+        printf("  " DIM "Freq:" RST " %s MHz  " DIM "Range:" RST " %s-%s MHz  "
+               DIM "Efficient:" RST " %s MHz",
+               npu->cur, npu->min, npu->max, npu->efficient);
+    } else {
+        fputs("  " DIM "Freq: unavailable" RST, stdout);
+    }
+    fputs(eol, stdout);
 }
 
 static void printCoreCell(const CpuCore *c) {
@@ -104,7 +130,7 @@ void uiExit(void) {
     fflush(stdout);
 }
 
-void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, bool tui) {
+void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui) {
     const char *eol = tui ? "\033[K\n" : "\n";
     if (tui) {
         fputs("\033[H", stdout);
@@ -114,6 +140,8 @@ void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const Batter
     printPower(rapl, bat, eol);
     printLine(eol);
     printGpu(gpu, eol);
+    printLine(eol);
+    printNpu(npu, eol);
     printLine(eol);
     printCpu(cpu, eol);
     printLine(eol);

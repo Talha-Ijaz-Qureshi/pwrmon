@@ -10,6 +10,7 @@
 #include "battery.h"
 #include "cpu.h"
 #include "gpu.h"
+#include "npu.h"
 #include "rapl.h"
 #include "ui.h"
 #include <signal.h>
@@ -83,9 +84,11 @@ int main(int argc, char **argv) {
     GpuInfo gpu;
     BatteryInfo bat;
     CpuState cpu;
+    NpuState npu;
     gpuInit(&gpu);
     batteryInit(&bat);
     cpuInit(&cpu);
+    npuInit(&npu);
 
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
@@ -113,7 +116,8 @@ int main(int argc, char **argv) {
         gpuRead(&gpu);
         batteryRead(&bat);
         cpuRead(&cpu);
-        renderer(&rapl, dt, &gpu, &bat, &cpu, tui);
+        npuRead(&npu);
+        renderer(&rapl, dt, &gpu, &bat, &cpu, &npu, tui);
 
         if (once){
             break;
