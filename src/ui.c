@@ -98,23 +98,28 @@ static void printNpu(const NpuState *npu, const char *eol) {
     fputs(eol, stdout);
 }
 
-static void printCoreCell(const CpuCore *c) {
-    printf("cpu%-2d [%s%s%s] %s%5.1f%%%s  %4d MHz", c->id, c->isLpe ? GREEN : YELLOW, c->isLpe ? "E-core" : "P-core", RST, utilColor(c->util), c->util, RST, c->mhz);
+static void printCoreCell(const CpuCore *c, bool hybrid) {
+    const char *type = !hybrid ? "Core" : (c->isLpe ? "E-core" : "P-core");
+    const char *color = !hybrid ? DIM : (c->isLpe ? GREEN : YELLOW);
+
+    printf("cpu%-2d [%s%s%s] %s%5.1f%%%s  %4d MHz", c->id, color, type, RST, utilColor(c->util), c->util, RST, c->mhz);
 }
 
 static void printCpu(const CpuState *cpu, const char *eol) {
     printf(BOLD "CPU" RST "   " DIM "%s" RST "%s", cpu->model, eol);
     printf("  Total    : %s%5.1f%%%s   " DIM "EPP:" RST " %s   " DIM "Platform Profile:" RST " %s%s", utilColor(cpu->totalUtil), cpu->totalUtil, RST, cpu->epp, cpu->profile, eol);
-    printf("  LPMD     : " DIM "cpuset:" RST " " BOLD "%s" RST "   " DIM "Workload:" RST " %s%s", cpu->cpuset, cpu->workload, eol);
+    if (cpu->isHybrid) {
+        printf("  LPMD     : " DIM "cpuset:" RST " " BOLD "%s" RST "   " DIM "Workload:" RST " %s%s", cpu->cpuset, cpu->workload, eol);
+    }
     fputs(eol, stdout);
 
     int rows = (cpu->count + 1) / 2;
     for (int r = 0; r < rows; r++) {
         fputs("  ", stdout);
-        printCoreCell(&cpu->cores[r]);
+        printCoreCell(&cpu->cores[r], cpu->isHybrid);
         if (r + rows < cpu->count) {
             fputs("    ", stdout);
-            printCoreCell(&cpu->cores[r + rows]);
+            printCoreCell(&cpu->cores[r + rows], cpu->isHybrid);
         }
         fputs(eol, stdout);
     }

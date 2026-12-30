@@ -121,14 +121,12 @@ void cpuInit(CpuState *cpu) {
         }
     }
     int atomStart = -1, atomStop = -1;
-    bool hasAtom = loadAtomRange(&atomStart, &atomStop);
+    cpu->isHybrid = loadAtomRange(&atomStart, &atomStop);
 
     for (int i = 0; i < cpu->count; i++) {
         int cid = cpu->cores[i].id;
-        long long k = maxKhz[cpu->cores[i].id];
-        cpu->cores[i].isLpe = hasAtom ? (cid >= atomStart && cid <= atomStop) : (globalMax > 0 && k > 0 && k < globalMax * 0.9);
+        cpu->cores[i].isLpe = cpu->isHybrid && cid >= atomStart && cid <= atomStop;
     }
-
     readProcStatus(&cpu->prevTotal, cpu->prevCore);
 }
 
@@ -153,13 +151,18 @@ void cpuRead(CpuState *cpu) {
     readTextOr("/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference", cpu->epp, sizeof(cpu->epp), "?");
     readTextOr("/sys/firmware/acpi/platform_profile", cpu->profile, sizeof(cpu->profile), "?");
 
-    if (!readText("/sys/fs/cgroup/user.slice/cpuset.cpus.effective", cpu->cpuset, sizeof(cpu->cpuset)) || cpu->cpuset[0] == '\0') {
-        readTextOr("/sys/fs/cgroup/user.slice/cpuset.cpus", cpu->cpuset, sizeof(cpu->cpuset), "all");
-    }
-    char workload[16];
-    if (readText("/sys/devices/pci0000:00/0000:00:04.0/workload_hint/workload_type_index", workload, sizeof(workload))) {
-        snprintf(cpu->workload, sizeof(cpu->workload), "%s", workloadLabel(workload));
+    if (cpu->isHybrid) {
+        if (!readText("/sys/fs/cgroup/user.slice/cpuset.cpus.effective", cpu->cpuset, sizeof(cpu->cpuset)) || cpu->cpuset[0] == '\0') {
+            readTextOr("/sys/fs/cgroup/user.slice/cpuset.cpus", cpu->cpuset, sizeof(cpu->cpuset), "all");
+        }
+        char workload[16];
+        if (readText("/sys/devices/pci0000:00/0000:00:04.0/workload_hint/workload_type_index", workload, sizeof(workload))) {
+            snprintf(cpu->workload, sizeof(cpu->workload), "%s", workloadLabel(workload));
+        } else {
+            snprintf(cpu->workload, sizeof(cpu->workload), "n/a");
+        }
     } else {
+        snprintf(cpu->cpuset, sizeof(cpu->cpuset), "n/a");
         snprintf(cpu->workload, sizeof(cpu->workload), "n/a");
     }
 }

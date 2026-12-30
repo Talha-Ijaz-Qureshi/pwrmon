@@ -26,6 +26,7 @@ typedef struct {
     char    model[128];
     int     count;
     CpuCore cores[32];
+    bool isHybrid;
     CpuStat prevTotal;
     CpuStat prevCore[32];
     double  totalUtil;
