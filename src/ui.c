@@ -167,7 +167,7 @@ void renderer(const RaplState *rapl, const GpuInfo *gpu, const BatteryInfo *bat,
     printLine(eol);
     printCpu(cpu, eol);
     printLine(eol);
-    printf(RST DIM BOLD CYAN "pwrmon\n\n\n");
+    printf(RST DIM BOLD CYAN "pwrmon\n\n\n" RST);
     if (tui) {
         fputs("\033[J", stdout);
     }
