@@ -9,6 +9,8 @@
 
 #include "cpu.h"
 #include "sysfs.h"
+#include <glob.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,6 +105,87 @@ static bool loadAtomRange(int *coreStart, int *coreStop) {
     return true;
 }
 
+static void findTemps(CpuState *cpu) {
+    glob_t hwmons = {0};
+    if (glob("/sys/class/hwmon/hwmon*/name", 0, NULL, &hwmons) != 0) return;
+    for (size_t i = 0; i < hwmons.gl_pathc; i++) {
+        char name[64];
+
+        if (!readText(hwmons.gl_pathv[i], name, sizeof(name)) || strcmp(name, "coretemp") != 0) continue;
+
+        const char *slash = strrchr(hwmons.gl_pathv[i], '/');
+
+        size_t len = (size_t)(slash - hwmons.gl_pathv[i]);
+        if (len >= sizeof(cpu->hwmonDir)) continue;
+
+        memcpy(cpu->hwmonDir, hwmons.gl_pathv[i], len);
+        cpu->hwmonDir[len] = '\0';
+        break;
+    }
+    globfree(&hwmons);
+
+    if (cpu->hwmonDir[0] == '\0') return;
+
+    char pattern[1024];
+    snprintf(pattern, sizeof(pattern), "%s/temp*_label", cpu->hwmonDir);
+
+    glob_t labels = {0};
+    if (glob(pattern, 0, NULL, &labels) != 0) return;
+
+    for (size_t i = 0; i < labels.gl_pathc; i++) {
+        char label[64];
+        if (!readText(labels.gl_pathv[i], label, sizeof(label))) continue;
+        const char *base = strrchr(labels.gl_pathv[i], '/') + 1;
+
+        int tempIndex;
+        if (sscanf(base, "temp%d_label", &tempIndex) != 1 || tempIndex <= 0) continue;
+
+        if (strncmp(label, "Package id ", 11) == 0) {
+            if (cpu->packageTempIndex == 0){
+                cpu->packageTempIndex = tempIndex;
+            }
+            continue;
+        }
+
+        int coreId;
+        if (sscanf(label, "Core %d", &coreId) != 1) continue;
+
+        for (int j = 0; j < cpu->count; j++) {
+            if (cpu->cores[j].coreId == coreId) {
+                cpu->cores[j].tempIndex = tempIndex;
+                break;
+            }
+        }
+    }
+    globfree(&labels);
+}
+
+static bool readTempInput(const char *hwmonDir, int tempIndex, double *tempC) {
+    if (hwmonDir[0] == '\0' || tempIndex <= 0) {
+        return false;
+    }
+
+    char path[1024];
+    snprintf(path, sizeof(path), "%s/temp%d_input", hwmonDir, tempIndex);
+
+    long long value;
+    if (!readInt(path, &value)) {
+        return false;
+    }
+
+    *tempC = (double)value / 1000.0;
+    return true;
+}
+
+static void readTemps(CpuState *cpu) {
+    cpu->hasPackageTemp = readTempInput(cpu->hwmonDir, cpu->packageTempIndex, &cpu->packageTempC);
+
+    for (int i = 0; i < cpu->count; i++) {
+        CpuCore *core = &cpu->cores[i];
+        core->hasTemp = readTempInput(cpu->hwmonDir, core->tempIndex, &core->tempC);
+    }
+}
+
 void cpuInit(CpuState *cpu) {
     memset(cpu, 0, sizeof(*cpu));
     readCpuModel(cpu->model, sizeof(cpu->model));
@@ -112,6 +195,16 @@ void cpuInit(CpuState *cpu) {
         snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d", cid);
         if (access(path, F_OK) != 0) {
             continue;
+        }
+        CpuCore *core = &cpu->cores[cpu->count++];
+        core->id = cid;
+        core->coreId = -1;
+
+        snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/topology/core_id", cid);
+        long long coreId;
+
+        if (readInt(path, &coreId) && coreId >= 0 && coreId <= INT_MAX) {
+            core->coreId = (int)coreId;
         }
     }
 
@@ -123,6 +216,7 @@ void cpuInit(CpuState *cpu) {
         cpu->cores[i].isLpe = cpu->isHybrid && cid >= atomStart && cid <= atomStop;
     }
 
+    findTemps(cpu);
     readProcStatus(&cpu->prevTotal, cpu->prevCore);
 }
 
@@ -161,4 +255,6 @@ void cpuRead(CpuState *cpu) {
         snprintf(cpu->cpuset, sizeof(cpu->cpuset), "n/a");
         snprintf(cpu->workload, sizeof(cpu->workload), "n/a");
     }
+
+    readTemps(cpu);
 }

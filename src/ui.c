@@ -28,7 +28,7 @@ static const char *utilColor(double u) {
 }
 
 static void printLine(const char *eol) {
-    fputs(DIM "────────────────────────────────────────────────────────────────────────────" RST, stdout);
+    fputs(DIM "───────────────────────────────────────────────────────────────────────────────────────" RST, stdout);
     fputs(eol, stdout);
 }
 
@@ -65,7 +65,7 @@ static void printGpu(const GpuInfo *gpu, const char *eol) {
            gpu->found ? gpu->driver : "none",
            gpu->found ? gpu->cardName : "n/a", eol);
     if (gpu->hasFreq)
-        printf("  " DIM "Freq:" RST " %s MHz  " DIM "Range:" RST " %s-%s MHz  "
+        printf("  " RST "Freq     :" RST " %s MHz  " DIM "Range:" RST " %s-%s MHz  "
                DIM "Efficient:" RST " %s MHz%s",
                gpu->act, gpu->min, gpu->max, gpu->efficient, eol);
     else
@@ -99,15 +99,32 @@ static void printNpu(const NpuState *npu, const char *eol) {
 }
 
 static void printCoreCell(const CpuCore *c, bool hybrid) {
-    const char *type = !hybrid ? "Core" : (c->isLpe ? "E-core" : "P-core");
-    const char *color = !hybrid ? DIM : (c->isLpe ? GREEN : YELLOW);
+    if (hybrid) {
+        const char *type = c->isLpe ? "E-core" : "P-core";
+        const char *color = c->isLpe ? GREEN : YELLOW;
+        printf("cpu%-2d [%s%s%s] ", c->id, color, type, RST);
+    } else {
+        printf("cpu%-2d", c->id);
+    }
 
-    printf("cpu%-2d [%s%s%s] %s%5.1f%%%s  %4d MHz", c->id, color, type, RST, utilColor(c->util), c->util, RST, c->mhz);
+    printf("%s%5.1f%%%s  %4d MHz", utilColor(c->util), c->util, RST, c->mhz);
+    if (c->hasTemp) {
+        printf("  %.1f°C", c->tempC);
+    }
+    else {
+        fputs("  ?°C", stdout);
+    }
 }
 
 static void printCpu(const CpuState *cpu, const char *eol) {
     printf(BOLD "CPU" RST "   " DIM "%s" RST "%s", cpu->model, eol);
     printf("  Total    : %s%5.1f%%%s   " DIM "EPP:" RST " %s   " DIM "Platform Profile:" RST " %s%s", utilColor(cpu->totalUtil), cpu->totalUtil, RST, cpu->epp, cpu->profile, eol);
+    if (cpu->hasPackageTemp) {
+        printf("  Package  :" DIM " Temperature:" RST " %.1f°C%s", cpu->packageTempC, eol);
+    }
+    else {
+        printf("  Package  : ?°C%s", eol);
+    }
     if (cpu->isHybrid) {
         printf("  LPMD     : " DIM "cpuset:" RST " " BOLD "%s" RST "   " DIM "Workload:" RST " %s%s", cpu->cpuset, cpu->workload, eol);
     }
@@ -150,7 +167,7 @@ void renderer(const RaplState *rapl, const GpuInfo *gpu, const BatteryInfo *bat,
     printLine(eol);
     printCpu(cpu, eol);
     printLine(eol);
-    printf(RST DIM BOLD CYAN "pwrmon\n");
+    printf(RST DIM BOLD CYAN "pwrmon\n\n\n");
     if (tui) {
         fputs("\033[J", stdout);
     }

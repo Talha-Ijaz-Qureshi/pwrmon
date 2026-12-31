@@ -17,16 +17,24 @@ typedef struct {
 
 typedef struct {
     int    id;
+    int    coreId;
     bool   isLpe;
     int    mhz;
     double util;
+    int    tempIndex;
+    bool   hasTemp;
+    double tempC;
 } CpuCore;
 
 typedef struct {
     char    model[128];
     int     count;
     CpuCore cores[32];
-    bool isHybrid;
+    bool    isHybrid;
+    char    hwmonDir[512];
+    int     packageTempIndex;
+    bool    hasPackageTemp;
+    double  packageTempC;
     CpuStat prevTotal;
     CpuStat prevCore[32];
     double  totalUtil;
