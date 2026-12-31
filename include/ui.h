@@ -17,6 +17,6 @@
 
 void uiEnter(void);
 void uiExit(void);
-void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui);
+void renderer(const RaplState *rapl, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui);
 
 #endif
