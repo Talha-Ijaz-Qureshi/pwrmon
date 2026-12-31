@@ -107,19 +107,14 @@ void cpuInit(CpuState *cpu) {
     memset(cpu, 0, sizeof(*cpu));
     readCpuModel(cpu->model, sizeof(cpu->model));
 
-    long long maxKhz[32] = {0}, globalMax = 0;
     for (int cid = 0; cid < 32; cid++) {
         char path[128];
         snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d", cid);
         if (access(path, F_OK) != 0) {
             continue;
         }
-        cpu->cores[cpu->count++].id = cid;
-        snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", cid);
-        if (readInt(path, &maxKhz[cid]) && maxKhz[cid] > globalMax) {
-            globalMax = maxKhz[cid];
-        }
     }
+
     int atomStart = -1, atomStop = -1;
     cpu->isHybrid = loadAtomRange(&atomStart, &atomStop);
 
@@ -127,6 +122,7 @@ void cpuInit(CpuState *cpu) {
         int cid = cpu->cores[i].id;
         cpu->cores[i].isLpe = cpu->isHybrid && cid >= atomStart && cid <= atomStop;
     }
+
     readProcStatus(&cpu->prevTotal, cpu->prevCore);
 }
 

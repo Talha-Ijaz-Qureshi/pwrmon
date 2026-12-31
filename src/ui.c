@@ -135,7 +135,7 @@ void uiExit(void) {
     fflush(stdout);
 }
 
-void renderer(const RaplState *rapl, double dt, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui) {
+void renderer(const RaplState *rapl, const GpuInfo *gpu, const BatteryInfo *bat, const CpuState *cpu, const NpuState *npu, bool tui) {
     const char *eol = tui ? "\033[K\n" : "\n";
     if (tui) {
         fputs("\033[H", stdout);

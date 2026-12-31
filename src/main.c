@@ -117,7 +117,7 @@ int main(int argc, char **argv) {
         batteryRead(&bat);
         cpuRead(&cpu);
         npuRead(&npu);
-        renderer(&rapl, dt, &gpu, &bat, &cpu, &npu, tui);
+        renderer(&rapl, &gpu, &bat, &cpu, &npu, tui);
 
         if (once){
             break;
