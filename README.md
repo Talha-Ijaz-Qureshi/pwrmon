@@ -59,4 +59,4 @@ Your contributions are very welcomed, whether its opening an issue or a PR. Feel
 
 Licensed under the GNU General Public License v3.0. see [LICENSE](LICENSE) for details.
 
-Copyright (c) 2026 - pwrmon by Talha "tal" Ijaz
+Copyright (c) 2027 - pwrmon by Talha "tal" Ijaz
